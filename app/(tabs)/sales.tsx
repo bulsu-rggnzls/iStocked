@@ -6,6 +6,7 @@ import {
   RefreshControl,
   ScrollView,
   Text,
+  TextInput,
   View,
   useWindowDimensions,
 } from "react-native";
@@ -17,13 +18,15 @@ import * as Sharing from "expo-sharing";
 import { Paths, File } from "expo-file-system";
 import { useSales } from "@/hooks/useSales";
 import { useUpdateDevice } from "@/hooks/useInventory";
+import { useExpensesByDevice, useAddExpense, useDeleteExpense, useExpenseCategories, useAllExpenses } from "@/hooks/useExpenses";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { DateField } from "@/components/ui/DateField";
 import { WarrantyTag } from "@/components/devices/WarrantyTag";
 import { useIsTablet } from "@/hooks/useIsTablet";
 import { networkLockShort } from "@/lib/networkLock";
-import { formatDate, formatImei, formatPrice } from "@/utils/format";
-import type { Device } from "@/types";
+import { formatDate, formatImei, formatPrice, todayIso } from "@/utils/format";
+import type { Device, Expense, NewExpenseInput } from "@/types";
 
 function DetailRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
@@ -39,10 +42,10 @@ function DetailRow({ label, value, strong }: { label: string; value: string; str
   );
 }
 
-function LedgerRow({ device, onPress, last }: { device: Device; onPress: () => void; last: boolean }) {
+function LedgerRow({ device, onPress, last, expenses = 0 }: { device: Device; onPress: () => void; last: boolean; expenses?: number }) {
   const sold = Number(device.sold_price ?? 0);
   const totalCost = Number(device.buy_price) + Number(device.repair_cost ?? 0);
-  const profit = sold - totalCost;
+  const profit = sold - totalCost - expenses;
   const positive = profit >= 0;
   const lock = networkLockShort(device.network_lock);
 
@@ -73,6 +76,11 @@ function LedgerRow({ device, onPress, last }: { device: Device; onPress: () => v
             {device.date_sold ? formatDate(device.date_sold) : "\u2014"} · {device.customer_name ?? "Walk-in"}
           </Text>
           <WarrantyTag period={device.warranty_period} dateSold={device.date_sold} />
+          {expenses > 0 && (
+            <View className="rounded border border-amber-300 bg-amber-50 px-1.5 py-px">
+              <Text className="text-[9px] font-semibold text-amber-700">{formatPrice(expenses)} exp</Text>
+            </View>
+          )}
         </View>
       </View>
 
@@ -95,7 +103,9 @@ function LedgerRow({ device, onPress, last }: { device: Device; onPress: () => v
 export default function SalesHistoryScreen() {
   const router = useRouter();
   const { data, isLoading, isError, error, isRefetching, refetch } = useSales();
+  const { data: allExpenses } = useAllExpenses();
   const [selectedDevice, setSelectedDevice] = useState<Device | null>(null);
+  const [showExpenses, setShowExpenses] = useState(false);
   const [selectedMonth, setSelectedMonth] = useState<string | null>(null);
   const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
   const insets = useSafeAreaInsets();
@@ -106,10 +116,20 @@ export default function SalesHistoryScreen() {
     }, [refetch]),
   );
 
+  // Build expense map by device_id
+  const expenseMap = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const e of allExpenses ?? []) {
+      const current = map.get(e.device_id) ?? 0;
+      map.set(e.device_id, current + Number(e.amount));
+    }
+    return map;
+  }, [allExpenses]);
+
   const groupedByMonth = useMemo(() => {
     const groups = new Map<
       string,
-      { key: string; label: string; items: Device[]; profit: number; count: number }
+      { key: string; label: string; items: Device[]; profit: number; count: number; expenses: number }
     >();
     for (const d of data ?? []) {
       const date = d.date_sold ? new Date(d.date_sold) : new Date();
@@ -121,15 +141,19 @@ export default function SalesHistoryScreen() {
           items: [],
           profit: 0,
           count: 0,
+          expenses: 0,
         });
       }
       const g = groups.get(key)!;
       g.items.push(d);
       g.count += 1;
-      g.profit += Number(d.sold_price ?? 0) - Number(d.buy_price) - Number(d.repair_cost ?? 0);
+      const deviceProfit = Number(d.sold_price ?? 0) - Number(d.buy_price) - Number(d.repair_cost ?? 0);
+      const deviceExpenses = expenseMap.get(d.id) ?? 0;
+      g.profit += deviceProfit - deviceExpenses;
+      g.expenses += deviceExpenses;
     }
     return Array.from(groups.values());
-  }, [data]);
+  }, [data, expenseMap]);
 
   // Year navigation: derive available years, filter months for the selected year
   const availableYears = useMemo(
@@ -166,6 +190,7 @@ export default function SalesHistoryScreen() {
   // Year-scoped totals: "All" shows the selected year's numbers, not all-time
   const yearTotal = monthsThisYear.reduce((s, g) => s + g.profit, 0);
   const yearCount = monthsThisYear.reduce((s, g) => s + g.count, 0);
+  const yearExpenses = monthsThisYear.reduce((s, g) => s + g.expenses, 0);
   
   // Calculate additional totals
   const yearRevenue = useMemo(() => {
@@ -188,6 +213,7 @@ export default function SalesHistoryScreen() {
 
   const displayTotal = selectedGroup ? selectedGroup.profit : yearTotal;
   const displayCount = selectedGroup ? selectedGroup.count : yearCount;
+  const displayExpenses = selectedGroup ? selectedGroup.expenses : yearExpenses;
   const displayRevenue = selectedGroup 
     ? selectedGroup.items.reduce((sum, d) => sum + Number(d.sold_price ?? 0), 0)
     : yearRevenue;
@@ -303,6 +329,25 @@ export default function SalesHistoryScreen() {
               </Text>
             </View>
           </View>
+          <View className="mt-3 flex-row gap-4">
+            <View className="flex-1">
+              <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted" numberOfLines={1}>
+                Expenses
+              </Text>
+              <Text className="mt-1 text-lg font-bold text-amber-700" numberOfLines={1}>
+                {formatPrice(displayExpenses)}
+              </Text>
+            </View>
+            <View className="w-px bg-border-subtle" />
+            <View className="flex-1">
+              <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted" numberOfLines={1}>
+                Gross Profit
+              </Text>
+              <Text className="mt-1 text-lg font-bold text-text-on-surface" numberOfLines={1}>
+                {formatPrice(displayTotal + displayExpenses)}
+              </Text>
+            </View>
+          </View>
         </View>
       </View>
 
@@ -401,6 +446,11 @@ export default function SalesHistoryScreen() {
                     <Text className="text-[11px] font-medium text-text-muted">
                       {group.count} {group.count === 1 ? "sale" : "sales"}
                     </Text>
+                    {group.expenses > 0 && (
+                      <Text className="text-[11px] font-medium text-amber-700">
+                        {formatPrice(group.expenses)} exp
+                      </Text>
+                    )}
                     <Text
                       className={`text-sm font-bold ${group.profit >= 0 ? "text-emerald-700" : "text-state-error"}`}
                     >
@@ -416,6 +466,7 @@ export default function SalesHistoryScreen() {
                       key={item.id}
                       last={i === group.items.length - 1}
                       onPress={() => setSelectedDevice(item)}
+                      expenses={expenseMap.get(item.id) ?? 0}
                     />
                   ))}
                 </View>
@@ -429,6 +480,16 @@ export default function SalesHistoryScreen() {
         device={selectedDevice}
         visible={!!selectedDevice}
         onClose={() => setSelectedDevice(null)}
+        onOpenExpenses={() => {
+          setSelectedDevice(null);
+          setShowExpenses(true);
+        }}
+        expenses={selectedDevice ? expenseMap.get(selectedDevice.id) ?? 0 : 0}
+      />
+      <ExpenseSheet
+        device={showExpenses ? selectedDevice : null}
+        visible={showExpenses && !!selectedDevice}
+        onClose={() => setShowExpenses(false)}
       />
     </ScrollView>
   );
@@ -438,10 +499,14 @@ function SaleDetailSheet({
   device,
   visible,
   onClose,
+  onOpenExpenses,
+  expenses = 0,
 }: {
   device: Device | null;
   visible: boolean;
   onClose: () => void;
+  onOpenExpenses?: () => void;
+  expenses?: number;
 }) {
   const updateDevice = useUpdateDevice();
   const insets = useSafeAreaInsets();
@@ -451,7 +516,7 @@ function SaleDetailSheet({
 
   const sold = Number(device.sold_price ?? 0);
   const totalCost = Number(device.buy_price) + Number(device.repair_cost ?? 0);
-  const profit = sold - totalCost;
+  const profit = sold - totalCost - expenses;
   const lock = networkLockShort(device.network_lock);
   const warrantyDays =
     device.warranty_period === "7_day" ? 7 : device.warranty_period === "30_day" ? 30 : 0;
@@ -518,6 +583,9 @@ function SaleDetailSheet({
       `<tr><td>Purchase Price</td><td>${formatPrice(device.buy_price)}</td></tr>`,
       Number(device.repair_cost ?? 0) > 0
         ? `<tr><td>Repair Cost</td><td>${formatPrice(device.repair_cost)}</td></tr>`
+        : "",
+      expenses > 0
+        ? `<tr><td>Expenses</td><td>${formatPrice(expenses)}</td></tr>`
         : "",
       `<tr><td>Selling Price</td><td>${formatPrice(sold)}</td></tr>`,
       `<tr class='total'><td>Net Profit</td><td class='profit'>${profit >= 0 ? "+" : "−"}${formatPrice(Math.abs(profit))}</td></tr>`,
@@ -617,6 +685,9 @@ function SaleDetailSheet({
           {Number(device.repair_cost ?? 0) > 0 ? (
             <DetailRow label="Repair / extra" value={formatPrice(device.repair_cost)} />
           ) : null}
+          {expenses > 0 ? (
+            <DetailRow label="Expenses" value={formatPrice(expenses)} />
+          ) : null}
           <DetailRow label="Selling price" value={formatPrice(sold)} />
           <View className="border-t border-dashed border-border-subtle">
             <DetailRow
@@ -655,6 +726,17 @@ function SaleDetailSheet({
           <Ionicons name="document-text-outline" size={16} color="#ffffff" />
           <Text className="text-xs font-semibold text-brand-primary-foreground">Save / share PDF receipt</Text>
         </Pressable>
+        {onOpenExpenses && (
+          <Pressable
+            onPress={onOpenExpenses}
+            accessibilityRole="button"
+            accessibilityLabel="View and manage expenses"
+            className="h-11 flex-row items-center justify-center gap-2 rounded-2xl border border-border-subtle bg-bg-surface active:bg-bg-surface-secondary"
+          >
+            <Ionicons name="cash-outline" size={16} color="#09090b" />
+            <Text className="text-xs font-semibold text-text-on-surface">View / add expenses</Text>
+          </Pressable>
+        )}
         <Pressable
           onPress={handleRefund}
           accessibilityRole="button"
@@ -665,6 +747,274 @@ function SaleDetailSheet({
           <Text className="text-xs font-semibold text-state-error">Refund transaction</Text>
         </Pressable>
       </View>
+    </BottomSheet>
+  );
+}
+
+function ExpenseSheet({
+  device,
+  visible,
+  onClose,
+}: {
+  device: Device | null;
+  visible: boolean;
+  onClose: () => void;
+}) {
+  const { data: expenses, isLoading: expensesLoading, refetch: refetchExpenses } = useExpensesByDevice(device?.id ?? "");
+  const { data: categories } = useExpenseCategories();
+  const addExpense = useAddExpense();
+  const deleteExpense = useDeleteExpense();
+  const insets = useSafeAreaInsets();
+  const { height } = useWindowDimensions();
+  const isTablet = useIsTablet();
+
+  const [category, setCategory] = useState("");
+  const [amount, setAmount] = useState("");
+  const [description, setDescription] = useState("");
+  const [date, setDate] = useState(todayIso());
+  const [error, setError] = useState<string | null>(null);
+  const [showCustomCategory, setShowCustomCategory] = useState(false);
+  const [customCategory, setCustomCategory] = useState("");
+
+  const totalExpenses = useMemo(
+    () => (expenses ?? []).reduce((sum, e) => sum + Number(e.amount), 0),
+    [expenses]
+  );
+
+  const sold = Number(device?.sold_price ?? 0);
+  const totalCost = Number(device?.buy_price ?? 0) + Number(device?.repair_cost ?? 0);
+  const profitBeforeExpenses = sold - totalCost;
+  const netProfit = profitBeforeExpenses - totalExpenses;
+
+  const handleAddExpense = async () => {
+    const finalCategory = showCustomCategory ? customCategory.trim() : category;
+    if (!finalCategory) {
+      setError("Please select or enter a category");
+      return;
+    }
+    const amt = Number(amount);
+    if (amt <= 0) {
+      setError("Enter a valid amount");
+      return;
+    }
+    setError(null);
+    try {
+      await addExpense.mutateAsync({
+        deviceId: device!.id,
+        category: finalCategory,
+        amount: amt,
+        description: description.trim() || null,
+        date,
+      });
+      setCategory("");
+      setAmount("");
+      setDescription("");
+      setDate(todayIso());
+      setCustomCategory("");
+      setShowCustomCategory(false);
+      refetchExpenses();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Failed to add expense");
+    }
+  };
+
+  const handleDeleteExpense = async (id: string) => {
+    try {
+      await deleteExpense.mutateAsync(id);
+      refetchExpenses();
+    } catch {
+      Alert.alert("Error", "Could not delete expense");
+    }
+  };
+
+  if (!device) return null;
+
+  return (
+    <BottomSheet visible={visible} onClose={onClose} title="Expenses">
+      <ScrollView
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        bounces={false}
+        alwaysBounceVertical={false}
+        overScrollMode="never"
+        className="px-4 pt-3"
+        contentContainerClassName="pb-10 gap-4"
+        style={{ flexShrink: 1, maxHeight: Math.round(height * (isTablet ? 0.5 : 0.6)) }}
+      >
+        {/* Expense summary */}
+        <View className="rounded-2xl border border-border-subtle bg-bg-surface-secondary p-4">
+          <View className="flex-row items-center justify-between">
+            <View>
+              <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">Total Expenses</Text>
+              <Text className="mt-0.5 text-lg font-bold text-state-error">{formatPrice(totalExpenses)}</Text>
+            </View>
+            <View className="items-end">
+              <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">Gross Profit</Text>
+              <Text className={`mt-0.5 text-lg font-bold ${profitBeforeExpenses >= 0 ? "text-emerald-700" : "text-state-error"}`}>
+                {profitBeforeExpenses >= 0 ? "+" : "−"}{formatPrice(Math.abs(profitBeforeExpenses))}
+              </Text>
+            </View>
+          </View>
+          <View className="mt-3 h-px bg-border-subtle" />
+          <View className="mt-3 flex-row items-center justify-between">
+            <View>
+              <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">Net Profit</Text>
+              <Text className={`mt-0.5 text-xl font-extrabold ${netProfit >= 0 ? "text-emerald-700" : "text-state-error"}`}>
+                {netProfit >= 0 ? "+" : "−"}{formatPrice(Math.abs(netProfit))}
+              </Text>
+            </View>
+            <View className="items-end">
+              <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">{expenses?.length ?? 0} expense{expenses?.length === 1 ? "" : "s"}</Text>
+            </View>
+          </View>
+        </View>
+
+        {/* Add expense form */}
+        <View className="rounded-2xl border border-border-subtle bg-bg-surface-secondary p-4">
+          <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted mb-3">Add Expense</Text>
+
+          <View className="gap-3">
+            {/* Category */}
+            <View>
+              <Text className="mb-1.5 text-xs font-bold uppercase tracking-[0.16em] text-text-muted">Category</Text>
+              <View className="flex-row gap-2 flex-wrap">
+                {(categories ?? ["Food", "Gas", "Rider Commission", "Editor Commission", "Other"]).map((cat) => (
+                  <Pressable
+                    key={cat}
+                    onPress={() => {
+                      setCategory(cat);
+                      setShowCustomCategory(false);
+                    }}
+                    accessibilityRole="button"
+                    accessibilityState={{ selected: category === cat && !showCustomCategory }}
+                    className={`h-9 shrink-0 items-center justify-center rounded-xl border px-4 active:opacity-80 ${category === cat && !showCustomCategory ? "bg-text-on-surface border-text-on-surface" : "bg-bg-surface border-border-subtle"}`}
+                  >
+                    <Text className={`text-xs font-semibold ${category === cat && !showCustomCategory ? "text-brand-primary-foreground" : "text-text-muted"}`}>
+                      {cat}
+                    </Text>
+                  </Pressable>
+                ))}
+                <Pressable
+                  onPress={() => setShowCustomCategory(true)}
+                  accessibilityRole="button"
+                  accessibilityLabel="Add custom category"
+                  className="h-9 shrink-0 items-center justify-center rounded-xl border border-dashed border-border-subtle px-4 active:opacity-80 bg-bg-surface"
+                >
+                  <Ionicons name="add-outline" size={16} color="#71717a" />
+                </Pressable>
+              </View>
+              {showCustomCategory && (
+                <TextInput
+                  value={customCategory}
+                  onChangeText={setCustomCategory}
+                  placeholder="Custom category"
+                  placeholderTextColor="#a1a1aa"
+                  autoCapitalize="words"
+                  className="mt-2 h-12 px-4 rounded-xl border border-border-subtle bg-bg-surface text-sm font-medium text-text-on-surface w-full"
+                />
+              )}
+            </View>
+
+            {/* Amount */}
+            <View>
+              <Text className="mb-1.5 text-xs font-bold uppercase tracking-[0.16em] text-text-muted">Amount (₱)</Text>
+              <TextInput
+                value={amount}
+                onChangeText={(t) => setAmount(t.replace(/[^0-9.]/g, ""))}
+                placeholder="0.00"
+                placeholderTextColor="#a1a1aa"
+                keyboardType="decimal-pad"
+                className="h-12 px-4 rounded-xl border border-border-subtle bg-bg-surface text-sm font-medium text-text-on-surface w-full"
+              />
+            </View>
+
+            {/* Description */}
+            <View>
+              <Text className="mb-1.5 text-xs font-bold uppercase tracking-[0.16em] text-text-muted">Description (optional)</Text>
+              <TextInput
+                value={description}
+                onChangeText={setDescription}
+                placeholder="e.g. Lunch meeting, Gas for delivery"
+                placeholderTextColor="#a1a1aa"
+                autoCapitalize="sentences"
+                className="h-12 px-4 rounded-xl border border-border-subtle bg-bg-surface text-sm font-medium text-text-on-surface w-full"
+              />
+            </View>
+
+            {/* Date */}
+            <View>
+              <Text className="mb-1.5 text-xs font-bold uppercase tracking-[0.16em] text-text-muted">Date</Text>
+              <DateField value={date} onChange={setDate} />
+            </View>
+
+            {error ? <Text className="text-sm text-state-error">{error}</Text> : null}
+
+            <Pressable
+              onPress={handleAddExpense}
+              disabled={addExpense.isPending}
+              accessibilityRole="button"
+              accessibilityLabel="Add expense"
+              className="h-11 flex-row items-center justify-center gap-2 rounded-2xl bg-text-on-surface active:opacity-80 mt-2"
+            >
+              {addExpense.isPending ? (
+                <ActivityIndicator color="#ffffff" />
+              ) : (
+                <>
+                  <Ionicons name="add-outline" size={16} color="#ffffff" />
+                  <Text className="text-xs font-semibold text-brand-primary-foreground">Add expense</Text>
+                </>
+              )}
+            </Pressable>
+          </View>
+        </View>
+
+        {/* Expense list */}
+        {expensesLoading ? (
+          <View className="items-center py-6">
+            <ActivityIndicator size="large" color="#09090b" />
+          </View>
+        ) : expenses && expenses.length > 0 ? (
+          <View className="rounded-2xl border border-border-subtle bg-bg-surface px-4">
+            <Text className="pb-3 pt-2 text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
+              Expense Details
+            </Text>
+            {expenses.map((expense, i) => (
+              <View
+                key={expense.id}
+                className={`flex-row items-center justify-between gap-3 py-2.5 ${i === expenses.length - 1 ? "" : "border-b border-dashed border-border-subtle"}`}
+              >
+                <View className="flex-1">
+                  <View className="flex-row items-center gap-2">
+                    <Text className="text-sm font-medium text-text-on-surface">{expense.category}</Text>
+                    <View className="rounded border border-border-subtle bg-bg-surface-secondary px-1.5 py-px">
+                      <Text className="text-[9px] font-semibold text-text-muted-foreground">{formatPrice(expense.amount)}</Text>
+                    </View>
+                  </View>
+                  {expense.description ? (
+                    <Text className="mt-0.5 text-[11px] text-text-muted">{expense.description}</Text>
+                  ) : null}
+                  <Text className="mt-0.5 text-[10px] text-text-muted">{formatDate(expense.date)}</Text>
+                </View>
+                <Pressable
+                  onPress={() => handleDeleteExpense(expense.id)}
+                  accessibilityRole="button"
+                  accessibilityLabel={`Delete ${expense.category} expense`}
+                  hitSlop={8}
+                  className="text-state-error"
+                >
+                  <Ionicons name="trash-outline" size={18} color="#dc2626" />
+                </Pressable>
+              </View>
+            ))}
+          </View>
+        ) : (
+          <View className="rounded-2xl border border-border-subtle bg-bg-surface px-4 py-6 items-center">
+            <Ionicons name="receipt-outline" size={32} color="#a1a1aa" />
+            <Text className="mt-2 text-sm text-text-muted text-center">No expenses recorded yet</Text>
+          </View>
+        )}
+      </ScrollView>
     </BottomSheet>
   );
 }

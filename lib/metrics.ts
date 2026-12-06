@@ -5,6 +5,7 @@ export interface Metrics {
   totalNetProfit: number;
   totalInvestment: number;
   totalRepairCost: number;
+  totalExpenses: number;
   unitsAvailable: number;
   unitsSold: number;
   potentialProfit: number;
@@ -13,7 +14,7 @@ export interface Metrics {
 
 export async function fetchMetrics(): Promise<Metrics> {
   const db = await ensureDb();
-  const [recentSales, investmentRow, profitRow, repairRow, stockRow, soldRow, potentialRow] =
+  const [recentSales, investmentRow, profitRow, repairRow, expensesRow, stockRow, soldRow, potentialRow] =
     await Promise.all([
       db.getAllAsync<Device>(
         "SELECT * FROM devices WHERE status = 'sold' ORDER BY date_sold DESC, created_at DESC LIMIT 15",
@@ -27,6 +28,9 @@ export async function fetchMetrics(): Promise<Metrics> {
       db.getFirstAsync<{ c: number | null }>(
         "SELECT SUM(repair_cost) AS c FROM devices",
       ),
+      db.getFirstAsync<{ c: number | null }>(
+        "SELECT SUM(amount) AS c FROM expenses",
+      ),
       db.getFirstAsync<{ c: number }>(
         "SELECT COUNT(*) AS c FROM devices WHERE status = 'in_stock'",
       ),
@@ -38,10 +42,14 @@ export async function fetchMetrics(): Promise<Metrics> {
       ),
     ]);
 
+  const grossProfit = Number(profitRow?.c ?? 0);
+  const totalExpenses = Number(expensesRow?.c ?? 0);
+
   return {
-    totalNetProfit: Number(profitRow?.c ?? 0),
+    totalNetProfit: grossProfit - totalExpenses,
     totalInvestment: Number(investmentRow?.c ?? 0),
     totalRepairCost: Number(repairRow?.c ?? 0),
+    totalExpenses,
     unitsAvailable: stockRow?.c ?? 0,
     unitsSold: soldRow?.c ?? 0,
     potentialProfit: Number(potentialRow?.c ?? 0),

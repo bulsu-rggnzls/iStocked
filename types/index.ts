@@ -70,3 +70,23 @@ export interface RecordSaleInput {
   buyerContact?: string;
   warrantyPeriod?: WarrantyPeriod;
 }
+
+export type ExpenseCategory = string;
+
+export interface Expense {
+  id: string;
+  device_id: string;
+  category: string;
+  amount: number;
+  description: string | null;
+  date: string;
+  created_at: string;
+}
+
+export interface NewExpenseInput {
+  deviceId: string;
+  category: string;
+  amount: number;
+  description?: string | null;
+  date?: string;
+}

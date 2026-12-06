@@ -65,6 +65,17 @@ export async function ensureDb(): Promise<SQLiteDatabase> {
         buyer_contact TEXT,
         created_at TEXT NOT NULL
       );
+
+      CREATE TABLE IF NOT EXISTS expenses (
+        id TEXT PRIMARY KEY NOT NULL,
+        device_id TEXT NOT NULL,
+        category TEXT NOT NULL,
+        amount REAL NOT NULL,
+        description TEXT,
+        date TEXT NOT NULL,
+        created_at TEXT NOT NULL,
+        FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE CASCADE
+      );
     `);
 
     await addColumnIfMissing(database, "devices", "battery_health", "REAL");
@@ -86,7 +97,7 @@ export async function ensureDb(): Promise<SQLiteDatabase> {
     await database.execAsync(
       "UPDATE devices SET updated_at = created_at WHERE updated_at IS NULL",
     );
-    await database.execAsync("PRAGMA user_version = 7");
+    await database.execAsync("PRAGMA user_version = 8");
 
     await seedIfEmpty(database);
     initialized = true;
