@@ -818,13 +818,26 @@ function ExpenseSheet({
     }
   };
 
-  const handleDeleteExpense = async (id: string) => {
-    try {
-      await deleteExpense.mutateAsync(id);
-      refetchExpenses();
-    } catch {
-      Alert.alert("Error", "Could not delete expense");
-    }
+  const handleDeleteExpense = (id: string) => {
+    Alert.alert(
+      "Delete expense?",
+      "This action cannot be undone.",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Delete",
+          style: "destructive",
+          onPress: async () => {
+            try {
+              await deleteExpense.mutateAsync(id);
+              refetchExpenses();
+            } catch {
+              Alert.alert("Error", "Could not delete expense");
+            }
+          },
+        },
+      ],
+    );
   };
 
   if (!device) return null;
