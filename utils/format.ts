@@ -39,3 +39,13 @@ export const isValidImei = (digits: string) => {
   }
   return sum % 10 === 0;
 };
+
+export const formatDateTime = (iso: string) =>
+  new Date(iso).toLocaleString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: true,
+  });
