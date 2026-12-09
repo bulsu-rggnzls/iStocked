@@ -33,10 +33,11 @@ It is designed to work **100% offline** using local SQLite storage, with automat
 
 ### 💰 Flip Ledger & Financial Metrics
 - **Executive Dashboard**: Real-time calculations of:
-  - **Net Profit**: Accurate profit calculation factoring in purchase price and all repair/part expenses.
+  - **Net Profit**: Accurate profit calculation factoring in purchase price, repair costs, and operational expenses.
   - **Capital in Stock**: Total monetary investment currently sitting on shelf.
   - **Projected Profit**: Potential earnings if all active stock sells at list price.
 - **Monthly Compiled Ledger**: Filterable sales history by month and year with average net margins and volume tracking.
+- **Expense Tracking**: Log per-sale expenses (food, gas, rider/editor commissions, etc.) with custom categories; automatically deducted from gross profit for true net margin.
 
 ### 🧾 Professional PDF Sales Receipts
 - Generate clean, itemized sales receipts with buyer name, date, IMEI, warranty details, and prices.
