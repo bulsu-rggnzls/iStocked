@@ -441,9 +441,9 @@ export default function ScanScreen() {
             keyboardType="number-pad"
             maxLength={15}
             autoFocus
-            className="rounded-xl border border-zinc-200 bg-white px-4 py-3.5 text-base text-zinc-950"
+            className="rounded-xl border border-border-subtle bg-surface px-4 py-3.5 text-base text-text-on-surface"
           />
-          {manualError ? <Text className="text-sm text-red-600">{manualError}</Text> : null}
+          {manualError ? <Text className="text-sm text-state-error-text">{manualError}</Text> : null}
           <Button title="Look up device" onPress={handleManualLookup} loading={manualLoading} />
         </View>
       </BottomSheet>
@@ -456,21 +456,21 @@ export default function ScanScreen() {
       >
         <View className="px-4 pb-8 pt-3 gap-4">
           {/* Identified variant: PN exact match wins, else TAC, else user picks */}
-          <View className="rounded-xl bg-zinc-100 px-4 py-3 gap-2">
+          <View className="rounded-xl bg-surface-secondary px-4 py-3 gap-2">
             <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-bold uppercase tracking-wider text-zinc-400">Model</Text>
-              <Text className="text-sm font-semibold text-zinc-950">
+              <Text className="text-xs font-bold uppercase tracking-wider text-text-muted">Model</Text>
+              <Text className="text-sm font-semibold text-text-on-surface">
                 {boxPnResult?.model ?? boxTac?.model ?? boxModel ?? "Pick below"}
               </Text>
             </View>
             <View className="flex-row items-center justify-between">
-              <Text className="text-xs font-bold uppercase tracking-wider text-zinc-400">IMEI</Text>
-              <Text className="font-mono text-sm text-zinc-600">{formatImei(boxImei ?? "")}</Text>
+              <Text className="text-xs font-bold uppercase tracking-wider text-text-muted">IMEI</Text>
+              <Text className="font-mono text-sm text-text-muted-foreground">{formatImei(boxImei ?? "")}</Text>
             </View>
             {boxSerial ? (
               <View className="flex-row items-center justify-between">
-                <Text className="text-xs font-bold uppercase tracking-wider text-zinc-400">Serial</Text>
-                <Text className="font-mono text-sm text-zinc-600">{boxSerial}</Text>
+                <Text className="text-xs font-bold uppercase tracking-wider text-text-muted">Serial</Text>
+                <Text className="font-mono text-sm text-text-muted-foreground">{boxSerial}</Text>
               </View>
             ) : null}
           </View>
@@ -478,7 +478,7 @@ export default function ScanScreen() {
           {!boxPnResult && boxTac ? (
             <View className="gap-3">
               <View>
-                <Text className="mb-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">Storage</Text>
+                <Text className="mb-1.5 text-xs font-bold uppercase tracking-wider text-text-muted">Storage</Text>
                 <View className="flex-row flex-wrap gap-1.5">
                   {boxTac.storageOptions.map((opt) => (
                     <Tag
@@ -491,7 +491,7 @@ export default function ScanScreen() {
                 </View>
               </View>
               <View>
-                <Text className="mb-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">Color</Text>
+                <Text className="mb-1.5 text-xs font-bold uppercase tracking-wider text-text-muted">Color</Text>
                 <View className="flex-row flex-wrap gap-1.5">
                   {boxTac.colorOptions.map((opt) => (
                     <Tag
@@ -508,7 +508,7 @@ export default function ScanScreen() {
 
           {!boxPnResult && !boxTac ? (
             <View>
-              <Text className="mb-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">
+              <Text className="mb-1.5 text-xs font-bold uppercase tracking-wider text-text-muted">
                 Pick your model
               </Text>
               <View className="flex-row flex-wrap gap-1.5">
@@ -528,12 +528,12 @@ export default function ScanScreen() {
           {!boxPnResult ? (
             <View className="flex-row items-center justify-center gap-1.5">
               <Ionicons name="scan-outline" size={14} color="#a1a1aa" />
-              <Text className="text-center text-[11px] text-zinc-400">
+              <Text className="text-center text-[11px] text-text-muted">
                 Point at the Part No. barcode (e.g. MYWX3) — this sheet fills in automatically
               </Text>
             </View>
           ) : (
-            <Text className="text-center text-[11px] text-zinc-400">
+            <Text className="text-center text-[11px] text-text-muted">
               Tip: scan the serial number barcode for a complete record
             </Text>
           )}
@@ -550,7 +550,7 @@ export default function ScanScreen() {
           {isLookingUp ? (
             <View className="items-center py-6">
               <ActivityIndicator size="large" color="#09090b" />
-              <Text className="mt-3 text-sm text-zinc-500">Looking up device…</Text>
+              <Text className="mt-3 text-sm text-text-muted">Looking up device…</Text>
             </View>
           ) : existingDevice ? (
             <>
@@ -568,19 +568,19 @@ export default function ScanScreen() {
             <View className="gap-4">
               {/* Model identification */}
               {tacResult ? (
-                <View className="rounded-xl bg-zinc-100 px-4 py-3 gap-3">
+                <View className="rounded-xl bg-surface-secondary px-4 py-3 gap-3">
                   <View className="flex-row items-center justify-between">
-                    <Text className="text-xs font-bold uppercase tracking-wider text-zinc-400">Model</Text>
-                    <Text className="text-sm font-semibold text-zinc-950">{tacResult.model}</Text>
+                    <Text className="text-xs font-bold uppercase tracking-wider text-text-muted">Model</Text>
+                    <Text className="text-sm font-semibold text-text-on-surface">{tacResult.model}</Text>
                   </View>
                   <View className="flex-row items-center justify-between">
-                    <Text className="text-xs font-bold uppercase tracking-wider text-zinc-400">IMEI</Text>
-                    <Text className="font-mono text-sm text-zinc-600">{formatImei(deviceImei ?? "")}</Text>
+                    <Text className="text-xs font-bold uppercase tracking-wider text-text-muted">IMEI</Text>
+                    <Text className="font-mono text-sm text-text-muted-foreground">{formatImei(deviceImei ?? "")}</Text>
                   </View>
 
                   {/* Storage chips */}
                   <View>
-                    <Text className="mb-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">Storage</Text>
+                    <Text className="mb-1.5 text-xs font-bold uppercase tracking-wider text-text-muted">Storage</Text>
                     <View className="flex-row flex-wrap gap-1.5">
                       {tacResult.storageOptions.map((opt) => (
                         <Tag
@@ -595,7 +595,7 @@ export default function ScanScreen() {
 
                   {/* Color chips */}
                   <View>
-                    <Text className="mb-1.5 text-xs font-bold uppercase tracking-wider text-zinc-400">Color</Text>
+                    <Text className="mb-1.5 text-xs font-bold uppercase tracking-wider text-text-muted">Color</Text>
                     <View className="flex-row flex-wrap gap-1.5">
                       {tacResult.colorOptions.map((opt) => (
                         <Tag
@@ -610,10 +610,10 @@ export default function ScanScreen() {
                 </View>
               ) : (
                 <View className="gap-3">
-                  <View className="rounded-xl bg-zinc-100 px-4 py-3">
-                    <Text className="text-sm text-zinc-500">
+                  <View className="rounded-xl bg-surface-secondary px-4 py-3">
+                    <Text className="text-sm text-text-muted">
                       IMEI{" "}
-                      <Text className="font-mono text-zinc-950">{formatImei(deviceImei ?? "")}</Text>{" "}
+                      <Text className="font-mono text-text-on-surface">{formatImei(deviceImei ?? "")}</Text>{" "}
                       isn&apos;t in our model database yet — pick your model:
                     </Text>
                   </View>
