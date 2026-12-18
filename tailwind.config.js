@@ -48,6 +48,8 @@ module.exports = {
         "state-success-text": "#047857",
         "state-warning": "#fbbf24",
         "state-warning-foreground": "#000000",
+        "state-warning-bg": "#fffbeb",
+        "state-warning-border": "#fde68a",
       },
       borderRadius: {
         xs: "0.25rem",
