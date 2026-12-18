@@ -196,7 +196,7 @@ function RecordSaleForm({ device, onClose }: { device: Device; onClose: () => vo
           </Text>
         </View>
 
-        {error ? <Text className="text-sm text-state-error">{error}</Text> : null}
+        {error ? <Text className="text-sm text-state-error-text">{error}</Text> : null}
       </ScrollView>
 
       <View
@@ -216,7 +216,7 @@ function RecordSaleForm({ device, onClose }: { device: Device; onClose: () => vo
           disabled={recordSale.isPending}
           accessibilityRole="button"
           accessibilityLabel="Confirm sale"
-          className="h-11 flex-1 items-center justify-center rounded-2xl bg-text-on-surface active:opacity-80"
+          className="h-11 flex-1 items-center justify-center rounded-2xl bg-text-on-surface active:opacity-80 disabled:opacity-60"
         >
           {recordSale.isPending ? (
             <ActivityIndicator color="#ffffff" />
