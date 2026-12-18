@@ -45,7 +45,7 @@ function ReceiptRow({ device, last }: { device: Device; last: boolean }) {
 
       <View className="items-end">
         <Text className="text-sm font-bold text-text-on-surface">{formatPrice(device.sold_price ?? 0)}</Text>
-        <Text className={`text-[11px] font-semibold ${positive ? "text-emerald-700" : "text-state-error"}`}>
+        <Text className={`text-[11px] font-semibold ${positive ? "text-state-success-text" : "text-state-error-text"}`}>
           {positive ? "+" : "\u2212"}
           {formatPrice(Math.abs(profit))} net
         </Text>
@@ -97,7 +97,7 @@ export default function DashboardScreen() {
         <Text className="text-center text-base font-semibold text-text-on-surface">
           Couldn&apos;t load your dashboard
         </Text>
-        <Text className="mt-2 text-center text-sm leading-5 text-state-error">
+        <Text className="mt-2 text-center text-sm leading-5 text-state-error-text">
           {error instanceof Error ? error.message : "Something went wrong."}
         </Text>
         <Pressable
