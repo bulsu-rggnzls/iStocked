@@ -26,7 +26,7 @@ import { WarrantyTag } from "@/components/devices/WarrantyTag";
 import { useIsTablet } from "@/hooks/useIsTablet";
 import { networkLockShort } from "@/lib/networkLock";
 import { formatDate, formatImei, formatPrice, todayIso } from "@/utils/format";
-import type { Device, Expense, NewExpenseInput } from "@/types";
+import type { Device } from "@/types";
 
 function DetailRow({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
   return (
@@ -57,7 +57,7 @@ function LedgerRow({ device, onPress, last, expenses = 0 }: { device: Device; on
       className={`flex-row items-center gap-3 py-2.5 active:opacity-70 ${last ? "" : "border-b border-dashed border-border-subtle"}`}
     >
       <View className="h-9 w-9 shrink-0 items-center justify-center rounded-full bg-bg-surface-secondary">
-        <Ionicons name="checkmark" size={15} color="#3f3f46" />
+        <Ionicons name="checkmark" size={15} color="#71717a" />
       </View>
 
       <View className="flex-1">
@@ -77,8 +77,8 @@ function LedgerRow({ device, onPress, last, expenses = 0 }: { device: Device; on
           </Text>
           <WarrantyTag period={device.warranty_period} dateSold={device.date_sold} />
           {expenses > 0 && (
-            <View className="rounded border border-amber-300 bg-amber-50 px-1.5 py-px">
-              <Text className="text-[9px] font-semibold text-amber-700">{formatPrice(expenses)} exp</Text>
+            <View className="rounded border border-state-warning-border bg-state-warning-bg px-1.5 py-px">
+              <Text className="text-[9px] font-semibold text-state-warning-foreground">{formatPrice(expenses)} exp</Text>
             </View>
           )}
         </View>
@@ -90,7 +90,7 @@ function LedgerRow({ device, onPress, last, expenses = 0 }: { device: Device; on
         </Text>
         <Text
           numberOfLines={1}
-          className={`text-[11px] font-semibold ${positive ? "text-emerald-700" : "text-red-700"}`}
+          className={`text-[11px] font-semibold ${positive ? "text-state-success-text" : "text-state-error-text"}`}
         >
           {positive ? "+" : "\u2212"}
           {formatPrice(Math.abs(profit))} net
@@ -235,7 +235,7 @@ export default function SalesHistoryScreen() {
         <Text className="text-center text-base font-semibold text-text-on-surface">
           Couldn&apos;t load sales history
         </Text>
-        <Text className="mt-2 text-center text-sm leading-5 text-state-error">
+        <Text className="mt-2 text-center text-sm leading-5 text-state-error-text">
           {error instanceof Error ? error.message : "Something went wrong."}
         </Text>
         <Pressable
@@ -315,7 +315,7 @@ export default function SalesHistoryScreen() {
               <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted" numberOfLines={1}>
                 Revenue
               </Text>
-              <Text className="mt-1 text-lg font-bold text-emerald-700" numberOfLines={1}>
+              <Text className="mt-1 text-lg font-bold text-state-success-text" numberOfLines={1}>
                 {formatPrice(displayRevenue)}
               </Text>
             </View>
@@ -324,7 +324,7 @@ export default function SalesHistoryScreen() {
               <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted" numberOfLines={1}>
                 Cost
               </Text>
-              <Text className="mt-1 text-lg font-bold text-state-error" numberOfLines={1}>
+              <Text className="mt-1 text-lg font-bold text-state-error-text" numberOfLines={1}>
                 {formatPrice(displayCost)}
               </Text>
             </View>
@@ -334,7 +334,7 @@ export default function SalesHistoryScreen() {
               <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted" numberOfLines={1}>
                 Expenses
               </Text>
-              <Text className="mt-1 text-lg font-bold text-amber-700" numberOfLines={1}>
+              <Text className="mt-1 text-lg font-bold text-state-warning-foreground" numberOfLines={1}>
                 {formatPrice(displayExpenses)}
               </Text>
             </View>
@@ -452,7 +452,7 @@ export default function SalesHistoryScreen() {
                       </Text>
                     )}
                     <Text
-                      className={`text-sm font-bold ${group.profit >= 0 ? "text-emerald-700" : "text-state-error"}`}
+                      className={`text-sm font-bold ${group.profit >= 0 ? "text-state-success-text" : "text-state-error-text"}`}
                     >
                       {group.profit >= 0 ? "+" : "\u2212"}
                       {formatPrice(Math.abs(group.profit))} net
@@ -764,7 +764,6 @@ function ExpenseSheet({
   const { data: categories } = useExpenseCategories();
   const addExpense = useAddExpense();
   const deleteExpense = useDeleteExpense();
-  const insets = useSafeAreaInsets();
   const { height } = useWindowDimensions();
   const isTablet = useIsTablet();
 

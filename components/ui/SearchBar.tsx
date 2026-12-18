@@ -33,6 +33,8 @@ export function SearchBar({
         <Pressable
           onPress={onFilterPress}
           hitSlop={8}
+          accessibilityRole="button"
+          accessibilityLabel={filterCount > 0 ? `Filters active: ${filterCount}` : "Open filters"}
           className="relative rounded-lg bg-surface-secondary p-2 active:opacity-70"
         >
           <Ionicons name="options-outline" size={18} color="#71717a" />
@@ -43,7 +45,7 @@ export function SearchBar({
           ) : null}
         </Pressable>
       ) : filterCount > 0 ? (
-        <View className="rounded-lg bg-text-muted-foreground px-2 py-1">
+        <View className="rounded-lg bg-text-muted-foreground px-2 py-1" accessibilityLabel={`${filterCount} filters active`}>
           <Text className="text-[10px] font-bold text-white">{filterCount}</Text>
         </View>
       ) : null}

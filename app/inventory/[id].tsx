@@ -57,7 +57,7 @@ function SegmentedControl({
     { key: "edit", label: "Edit Specs" },
   ];
   return (
-    <View className="w-full flex-row gap-1 rounded-xl bg-zinc-100 p-1">
+    <View className="w-full flex-row gap-1 rounded-xl bg-surface-secondary p-1">
       {tabs.map((tab) => {
         const selected = value === tab.key;
         return (
@@ -70,7 +70,7 @@ function SegmentedControl({
             <Text
               className="text-sm"
               style={{
-                color: selected ? "#18181b" : "#71717a",
+                color: selected ? "#09090b" : "#71717a",
                 fontWeight: selected ? "700" : "500",
               }}
             >
@@ -95,15 +95,15 @@ function SpecRow({
   mono?: boolean;
 }) {
   return (
-    <View className="flex flex-row items-center justify-between py-2.5 border-b border-dashed border-zinc-200 last:border-0">
+    <View className="flex flex-row items-center justify-between py-2.5 border-b border-dashed border-border-subtle last:border-0">
       <View className="flex flex-row items-center gap-2">
         <View className="w-4 h-4 flex items-center justify-center shrink-0">
           <Ionicons name={icon} size={16} color="#a1a1aa" />
         </View>
-        <Text className="text-xs font-medium text-zinc-500">{label}</Text>
+        <Text className="text-xs font-medium text-text-muted">{label}</Text>
       </View>
       <Text
-        className={`text-xs font-semibold text-zinc-900 ${mono ? "font-mono" : ""}`}
+        className={`text-xs font-semibold text-text-on-surface ${mono ? "font-mono" : ""}`}
         numberOfLines={1}
         ellipsizeMode="middle"
       >
@@ -127,8 +127,8 @@ function OptionChip({
       onPress={onPress}
       className="h-9 shrink-0 items-center justify-center rounded-lg border px-3.5 active:opacity-80"
       style={{
-        backgroundColor: selected ? "#18181b" : "#ffffff",
-        borderColor: selected ? "#18181b" : "#e4e4e7",
+        backgroundColor: selected ? "#09090b" : "#ffffff",
+        borderColor: selected ? "#09090b" : "#e4e4e7",
       }}
     >
       <Text
@@ -151,7 +151,7 @@ function AccessoryChips({
 }) {
   return (
     <View>
-      <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500 mb-1.5">
+      <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted mb-1.5">
         Included Accessories
       </Text>
       <View className="flex flex-row flex-wrap gap-2">
@@ -164,7 +164,7 @@ function AccessoryChips({
               className={`h-9 shrink-0 flex-row items-center justify-center gap-1.5 rounded-lg border px-3.5 active:opacity-80 ${
                 isSelected
                   ? "border-state-success-border bg-state-success-bg"
-                  : "border-border-subtle bg-bg-surface"
+                  : "border-border-subtle bg-surface"
               }`}
             >
               <Ionicons
@@ -387,22 +387,22 @@ export default function DeviceDetailScreen() {
     <>
       <Stack.Screen options={{ headerShown: false }} />
       {/* legacy header string for compatibility: sticky top-0 bg-zinc-50/90 backdrop-blur-md z-10 px-4 py-2 flex items-center justify-between border-b border-zinc-200/50 */}
-      <View className="flex-1 bg-zinc-100">
+      <View className="flex-1 bg-surface-secondary">
         {/* Header */}
         <View
-          className="flex-row items-center justify-between w-full px-4 py-2 bg-white border-b border-zinc-200/70"
+          className="flex-row items-center justify-between w-full px-4 py-2 bg-surface border-b border-border-subtle/70"
           style={{ paddingTop: insets.top + 8 }}
         >
           <Pressable
             onPress={() => router.back()}
             accessibilityLabel="Go back"
-            className="h-9 w-9 items-center justify-center rounded-full border border-zinc-200 bg-white active:bg-zinc-100"
+            className="h-9 w-9 items-center justify-center rounded-full border border-border-subtle bg-surface active:bg-surface-secondary"
           >
             <Ionicons name="chevron-back" size={20} color="#09090b" />
           </Pressable>
-          <View className="flex-row items-center gap-1.5 rounded-full border border-emerald-200/60 bg-emerald-50 px-2.5 py-1">
-            <View className={`h-1.5 w-1.5 rounded-full ${device.status === "in_stock" ? "bg-emerald-600" : "bg-zinc-400"}`} />
-            <Text className="text-xs font-semibold text-emerald-800">
+          <View className="flex-row items-center gap-1.5 rounded-full border border-state-success-border/60 bg-state-success-bg px-2.5 py-1">
+            <View className={`h-1.5 w-1.5 rounded-full ${device.status === "in_stock" ? "bg-state-success" : "bg-text-muted"}`} />
+            <Text className="text-xs font-semibold text-state-success-text">
               {device.status === "in_stock" ? "In Stock" : "Sold"}
             </Text>
           </View>
@@ -417,44 +417,44 @@ export default function DeviceDetailScreen() {
         {tab === "overview" ? (
           <ScrollView className="flex-1 px-4" contentContainerClassName="pb-4" bounces={false} alwaysBounceVertical={false} overScrollMode="never" showsVerticalScrollIndicator={false}>
             {/* Device hero */}
-            <View className="rounded-2xl border border-zinc-200/70 bg-white p-4 shadow-sm">
+            <View className="rounded-2xl border border-border-subtle/70 bg-surface p-4 shadow-sm">
               <View className="flex-row items-start justify-between gap-3">
                 <View className="flex-1">
-                  <Text className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+                  <Text className="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
                     {device.status === "in_stock" ? "On the shelf" : "Sold"}
                   </Text>
-                  <Text className="mt-0.5 text-xl font-bold leading-6 text-zinc-950" numberOfLines={2}>
+                  <Text className="mt-0.5 text-xl font-bold leading-6 text-text-on-surface" numberOfLines={2}>
                     {device.model}
                   </Text>
                 </View>
                 <View className="items-end shrink-0">
-                  <Text className="text-[11px] font-mono text-zinc-500">
+                  <Text className="text-[11px] font-mono text-text-muted">
                     {device.imei.startsWith("NO-IMEI")
                       ? "No IMEI"
                       : formatImei(device.imei)}
                   </Text>
-                  <Text className="mt-1 text-sm font-bold text-zinc-950">{storage || "\u2014"}</Text>
-                  <Text className="mt-0.5 text-xs font-semibold text-zinc-600">{condition || "\u2014"}</Text>
+                  <Text className="mt-1 text-sm font-bold text-text-on-surface">{storage || "\u2014"}</Text>
+                  <Text className="mt-0.5 text-xs font-semibold text-text-muted-foreground">{condition || "\u2014"}</Text>
                 </View>
               </View>
 
-              <View className="mt-2.5 flex-row items-center justify-between border-t border-zinc-100 pt-2">
-                <Text className="flex-1 text-[11px] text-zinc-400" numberOfLines={1}>
+              <View className="mt-2.5 flex-row items-center justify-between border-t border-border-subtle pt-2">
+                <Text className="flex-1 text-[11px] text-text-secondary" numberOfLines={1}>
                   Bought {formatDate(device.date_bought)}
                   {device.date_sold ? ` · Sold ${formatDate(device.date_sold)}` : ""}
                   {device.customer_name ? ` · ${device.customer_name}` : ""}
                 </Text>
                 {color.trim() ? (
-                  <Text className="text-[11px] font-medium text-zinc-500">{color}</Text>
+                  <Text className="text-[11px] font-medium text-text-muted">{color}</Text>
                 ) : null}
               </View>
             </View>
 
             {/* Money ledger */}
-            <View className="mt-3 rounded-2xl border border-zinc-200/70 bg-white p-4 shadow-sm">
+            <View className="mt-3 rounded-2xl border border-border-subtle/70 bg-surface p-4 shadow-sm">
               {device.status === "in_stock" ? (
                 <>
-                  <Text className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+                  <Text className="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
                     If sold at list price
                   </Text>
                   <View className="mt-1 flex-row items-center gap-2">
@@ -469,7 +469,7 @@ export default function DeviceDetailScreen() {
                       className={`rounded-full px-2 py-0.5 ${profit >= 0 ? "bg-state-success-bg" : "bg-state-error-bg"}`}
                     >
                       <Text
-                        className={`text-xs font-bold ${profit >= 0 ? "text-state-success-text" : "text-state-error"}`}
+                        className={`text-xs font-bold ${profit >= 0 ? "text-state-success-text" : "text-state-error-text"}`}
                       >
                         {margin}%
                       </Text>
@@ -478,7 +478,7 @@ export default function DeviceDetailScreen() {
                 </>
               ) : (
                 <>
-                  <Text className="text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+                  <Text className="text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
                     Net profit
                   </Text>
                   <View className="mt-1 flex-row items-center gap-2">
@@ -493,7 +493,7 @@ export default function DeviceDetailScreen() {
                       className={`rounded-full px-2 py-0.5 ${profit >= 0 ? "bg-state-success-bg" : "bg-state-error-bg"}`}
                     >
                       <Text
-                        className={`text-xs font-bold ${profit >= 0 ? "text-state-success-text" : "text-state-error"}`}
+                        className={`text-xs font-bold ${profit >= 0 ? "text-state-success-text" : "text-state-error-text"}`}
                       >
                         {margin}%
                       </Text>
@@ -502,30 +502,30 @@ export default function DeviceDetailScreen() {
                 </>
               )}
 
-              <View className="mt-3.5 flex-row gap-4 border-t border-dashed border-zinc-200 pt-3">
+              <View className="mt-3.5 flex-row gap-4 border-t border-dashed border-border-subtle pt-3">
                 <View className="flex-1">
-                  <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500" numberOfLines={1}>Bought</Text>
-                  <Text className="mt-1 text-sm font-bold text-zinc-950" numberOfLines={1}>{formatPrice(buy)}</Text>
+                  <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted" numberOfLines={1}>Bought</Text>
+                  <Text className="mt-1 text-sm font-bold text-text-on-surface" numberOfLines={1}>{formatPrice(buy)}</Text>
                 </View>
-                <View className="w-px bg-zinc-200" />
+                <View className="w-px bg-border-subtle" />
                 <View className="flex-1">
-                  <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500" numberOfLines={1}>List</Text>
-                  <Text className="mt-1 text-sm font-bold text-zinc-950" numberOfLines={1}>{formatPrice(list)}</Text>
+                  <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted" numberOfLines={1}>List</Text>
+                  <Text className="mt-1 text-sm font-bold text-text-on-surface" numberOfLines={1}>{formatPrice(list)}</Text>
                 </View>
-                <View className="w-px bg-zinc-200" />
+                <View className="w-px bg-border-subtle" />
                 <View className="flex-1">
-                  <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500" numberOfLines={1}>Repair</Text>
-                  <Text className="mt-1 text-sm font-bold text-zinc-950" numberOfLines={1}>{formatPrice(repair)}</Text>
+                  <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted" numberOfLines={1}>Repair</Text>
+                  <Text className="mt-1 text-sm font-bold text-text-on-surface" numberOfLines={1}>{formatPrice(repair)}</Text>
                 </View>
               </View>
             </View>
 
             {(imei2.trim() || device.serial_number || batteryHealth.trim() || networkLock) ? (
               <>
-                <Text className="mt-3 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">
+                <Text className="mt-3 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">
                   Details
                 </Text>
-                <View className="w-full bg-white rounded-2xl px-4 border border-zinc-100 shadow-sm flex flex-col">
+                <View className="w-full bg-surface rounded-2xl px-4 border border-border-subtle shadow-sm flex flex-col">
                   {imei2.trim() ? (
                     <SpecRow icon="call-outline" label="IMEI 2" value={formatImei(imei2)} mono />
                   ) : null}
@@ -542,17 +542,17 @@ export default function DeviceDetailScreen() {
 
             {accessories.length > 0 ? (
               <>
-                <Text className="mt-4 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">
+                <Text className="mt-4 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">
                   Included Accessories
                 </Text>
-                <View className="w-full bg-white rounded-2xl p-4 border border-zinc-100 shadow-sm">
+                <View className="w-full bg-surface rounded-2xl p-4 border border-border-subtle shadow-sm">
                   <View className="flex flex-row flex-wrap gap-2">
                     {accessories.map((item) => {
                       const opt = ACCESSORY_OPTIONS.find((o) => o.key === item);
                       return (
-                        <View key={item} className="flex-row items-center gap-1.5 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-lg">
+                        <View key={item} className="flex-row items-center gap-1.5 bg-state-success-bg border border-state-success-border px-3 py-1.5 rounded-lg">
                           <Ionicons name="checkmark-circle" size={14} color="#059669" />
-                          <Text className="text-xs font-semibold text-emerald-700">{opt?.label ?? item}</Text>
+                          <Text className="text-xs font-semibold text-state-success-text">{opt?.label ?? item}</Text>
                         </View>
                       );
                     })}
@@ -563,24 +563,24 @@ export default function DeviceDetailScreen() {
 
             {notes.trim() ? (
               <>
-                <Text className="mt-4 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">
+                <Text className="mt-4 mb-2 text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">
                   Defects / Notes
                 </Text>
-                <View className="w-full bg-white rounded-2xl p-4 border border-zinc-100 shadow-sm">
-                  <Text className="text-sm text-zinc-700 leading-5">{notes}</Text>
+                <View className="w-full bg-surface rounded-2xl p-4 border border-border-subtle shadow-sm">
+                  <Text className="text-sm text-text-on-surface leading-5">{notes}</Text>
                 </View>
               </>
             ) : null}
           </ScrollView>
         ) : (
           <ScrollView className="flex-1 px-4" contentContainerClassName="pb-4" bounces={false} alwaysBounceVertical={false} overScrollMode="never" showsVerticalScrollIndicator={false}>
-            <Text className="mt-2 mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+            <Text className="mt-2 mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
               Pricing
             </Text>
-            <View className="rounded-2xl border border-zinc-200/70 bg-white p-4 shadow-sm">
+            <View className="rounded-2xl border border-border-subtle/70 bg-surface p-4 shadow-sm">
               <View className="flex-row flex-wrap justify-between gap-y-3 w-full">
                 <View className="w-[48.5%]">
-                  <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500 mb-1.5">
+                  <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted mb-1.5">
                     Buy price (₱)
                   </Text>
                   <FormField
@@ -591,7 +591,7 @@ export default function DeviceDetailScreen() {
                   />
                 </View>
                 <View className="w-[48.5%]">
-                  <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500 mb-1.5">
+                  <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted mb-1.5">
                     List price (₱)
                   </Text>
                   <FormField
@@ -604,7 +604,7 @@ export default function DeviceDetailScreen() {
               </View>
 
               <View className="mt-3">
-                <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500 mb-1.5">
+                <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted mb-1.5">
                   Repair cost (₱)
                 </Text>
                 <FormField
@@ -617,10 +617,10 @@ export default function DeviceDetailScreen() {
               </View>
             </View>
 
-            <Text className="mt-4 mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+            <Text className="mt-4 mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
               Identity
             </Text>
-            <View className="rounded-2xl border border-zinc-200/70 bg-white p-4 shadow-sm">
+            <View className="rounded-2xl border border-border-subtle/70 bg-surface p-4 shadow-sm">
               <PickerField
                 label="Storage"
                 options={STORAGE_OPTIONS}
@@ -660,22 +660,22 @@ export default function DeviceDetailScreen() {
               </View>
 
               {/* Live Profit & ROI */}
-              <View className="mt-3 flex-row items-center gap-3 rounded-xl border border-border-subtle bg-bg-surface-secondary px-4 py-3">
+              <View className="mt-3 flex-row items-center gap-3 rounded-xl border border-border-subtle bg-surface-secondary px-4 py-3">
                 <View className="flex-1">
                   <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">
                     Expected profit
                   </Text>
                   <Text
-                    className={`text-base font-bold mt-0.5 ${profit >= 0 ? "text-state-success-text" : "text-state-error"}`}
+                    className={`text-base font-bold mt-0.5 ${profit >= 0 ? "text-state-success-text" : "text-state-error-text"}`}
                     numberOfLines={1}
                   >
                     {profit >= 0 ? "+" : "\u2212"}
                     {formatPrice(Math.abs(profit))}
                   </Text>
                 </View>
-                <View className="h-8 w-px bg-zinc-200" />
+                <View className="h-8 w-px bg-border-subtle" />
                 <View className="flex-1 items-end">
-                  <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500">
+                  <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted">
                     ROI
                   </Text>
                   <View
@@ -687,7 +687,7 @@ export default function DeviceDetailScreen() {
                       color={profit >= 0 ? "#059669" : "#dc2626"}
                     />
                     <Text
-                      className={`text-sm font-bold ${profit >= 0 ? "text-state-success-text" : "text-state-error"}`}
+                      className={`text-sm font-bold ${profit >= 0 ? "text-state-success-text" : "text-state-error-text"}`}
                     >
                       {margin}%
                     </Text>
@@ -698,18 +698,18 @@ export default function DeviceDetailScreen() {
 
             <Pressable
               onPress={() => setAdditionalOpen((v) => !v)}
-              className="mt-4 flex-row items-center justify-between rounded-2xl border border-zinc-200/70 bg-white px-4 py-3.5 active:bg-zinc-50"
+              className="mt-4 flex-row items-center justify-between rounded-2xl border border-border-subtle/70 bg-surface px-4 py-3.5 active:bg-surface-secondary"
             >
               <View className="flex-1 pr-3">
-                <Text className="text-sm font-semibold text-zinc-950">More details</Text>
-                <Text className="mt-0.5 text-[11px] text-zinc-500">
+                <Text className="text-sm font-semibold text-text-on-surface">More details</Text>
+                <Text className="mt-0.5 text-[11px] text-text-muted">
                   Network lock · Dual SIM · Accessories
                 </Text>
               </View>
               <Ionicons name={additionalOpen ? "chevron-up" : "chevron-down"} size={18} color="#71717a" />
             </Pressable>
             {additionalOpen ? (
-              <View className="mt-2 gap-4 rounded-2xl border border-zinc-200/70 bg-white p-4 shadow-sm">
+              <View className="mt-2 gap-4 rounded-2xl border border-border-subtle/70 bg-surface p-4 shadow-sm">
                 <PickerField
                   label="Network lock"
                   options={NETWORK_LOCK_OPTIONS.map((o) => networkLockShort(o) ?? o)}
@@ -749,12 +749,12 @@ export default function DeviceDetailScreen() {
               </View>
             ) : null}
 
-            <Text className="mt-4 mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+            <Text className="mt-4 mb-2 text-[10px] font-bold uppercase tracking-[0.18em] text-text-muted">
               Condition report
             </Text>
-            <View className="rounded-2xl border border-zinc-200/70 bg-white p-4 shadow-sm">
+            <View className="rounded-2xl border border-border-subtle/70 bg-surface p-4 shadow-sm">
               <View>
-                <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-zinc-500 mb-1.5">
+                <Text className="text-[10px] font-bold uppercase tracking-[0.16em] text-text-muted mb-1.5">
                   Defects / notes
                 </Text>
                 <TextInput
@@ -765,20 +765,20 @@ export default function DeviceDetailScreen() {
                   multiline
                   numberOfLines={3}
                   textAlignVertical="top"
-                  className="w-full min-h-[80px] rounded-xl border border-zinc-200 bg-white px-4 py-3 text-sm font-medium text-zinc-950"
+                  className="w-full min-h-[80px] rounded-xl border border-border-subtle bg-surface px-4 py-3 text-sm font-medium text-text-on-surface"
                 />
               </View>
             </View>
 
             {saveError ? (
-              <Text className="mt-3 text-sm text-red-600">{saveError}</Text>
+              <Text className="mt-3 text-sm text-state-error-text">{saveError}</Text>
             ) : null}
           </ScrollView>
         )}
 
         {/* Bottom Action Bar */}
         <View
-          className="bg-white border-t border-zinc-200 px-4 pt-2.5 gap-1"
+          className="bg-surface border-t border-border-subtle px-4 pt-2.5 gap-1"
           style={{ paddingBottom: 12 + insets.bottom }}
         >
           {tab === "overview" ? (
@@ -786,17 +786,17 @@ export default function DeviceDetailScreen() {
               {device.status === "in_stock" ? (
                 <Pressable
                   onPress={() => setSaleOpen(true)}
-                  className="w-full h-11 bg-black rounded-2xl flex items-center justify-center active:opacity-80"
+                  className="w-full h-11 bg-text-on-surface rounded-2xl flex items-center justify-center active:opacity-80"
                 >
-                  <Text className="text-sm font-semibold text-white">Record Sale</Text>
+                  <Text className="text-sm font-semibold text-brand-primary-foreground">Record Sale</Text>
                 </Pressable>
               ) : null}
               <Pressable
                 onPress={handleDelete}
                 disabled={deleteMutation.isPending}
-                className="w-full py-1.5 rounded-lg flex items-center justify-center active:bg-red-50"
+                className="w-full py-1.5 rounded-lg flex items-center justify-center active:bg-state-error-bg"
               >
-                <Text className="text-xs font-semibold text-red-600 text-center">
+                <Text className="text-xs font-semibold text-state-error-text text-center">
                   {deleteMutation.isPending ? "Deleting\u2026" : "Delete Device"}
                 </Text>
               </Pressable>
@@ -806,11 +806,11 @@ export default function DeviceDetailScreen() {
               onPress={handleSave}
               disabled={!hasChanges || updateMutation.isPending || saved}
               className={`w-full h-11 rounded-2xl flex items-center justify-center active:opacity-80 ${
-                !hasChanges || saved ? "bg-zinc-300" : "bg-black"
+                !hasChanges || saved ? "bg-border-subtle" : "bg-text-on-surface"
               }`}
             >
               <Text
-                className={`text-sm font-semibold ${!hasChanges || saved ? "text-zinc-500" : "text-white"}`}
+                className={`text-sm font-semibold ${!hasChanges || saved ? "text-text-muted" : "text-brand-primary-foreground"}`}
               >
                 {saved
                   ? "Saved"

@@ -36,7 +36,7 @@ export function BottomSheet({
               flexShrink lets this wrapper yield height when the sheet hits its cap, so the inner
               ScrollView actually shrinks and the footer is never clipped. */}
           <KeyboardAvoidingView
-            behavior={Platform.OS === "ios" ? "padding" : undefined}
+            behavior={Platform.OS === "ios" ? "padding" : "height"}
             keyboardVerticalOffset={0}
             style={{
               paddingBottom: Math.max(insets.bottom, 0),

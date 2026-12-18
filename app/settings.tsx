@@ -3,12 +3,14 @@ import { ActivityIndicator, Platform, ScrollView, Text, View } from "react-nativ
 import { AppHeader } from "@/components/ui/AppHeader";
 import { Button } from "@/components/ui/Button";
 import { useAuth } from "@/hooks/useAuth";
+import { useRouter } from "expo-router";
 import { oauthRedirectUri, signInWithGoogle, supabase, supabaseConfigured, warmUpBrowser } from "@/lib/supabase";
 import { syncAll, type SyncResult } from "@/lib/sync";
 import { setOfflineMode } from "@/lib/appMode";
 
 export default function SettingsScreen() {
   const { session, loading } = useAuth();
+  const router = useRouter();
   const [signingIn, setSigningIn] = useState(false);
   const [syncing, setSyncing] = useState(false);
   const [syncResult, setSyncResult] = useState<SyncResult | null>(null);
@@ -39,16 +41,10 @@ export default function SettingsScreen() {
       setError(result.error ?? "Sign-in failed.");
       return;
     }
-    setSyncing(true);
-    try {
-      const sync = await syncAll();
-      setSyncResult(sync);
-    } catch (err) {
-      setError(err instanceof Error ? err.message : "Sync failed.");
-    } finally {
-      setSyncing(false);
-    }
-  }, [signingIn]);
+    // Sign-in successful — sync can be triggered manually from the Sync button
+    // to avoid double-sync race conditions and give the user control.
+    router.replace("/(tabs)");
+  }, [signingIn, router]);
 
   const handleSyncNow = useCallback(async () => {
     if (syncing) return;

@@ -18,6 +18,15 @@ async function addColumnIfMissing(
   column: string,
   definition: string,
 ) {
+  // Validate table and column names to prevent SQL injection
+  // Only allow alphanumeric and underscore characters
+  if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(table)) {
+    throw new Error(`Invalid table name: ${table}`);
+  }
+  if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(column)) {
+    throw new Error(`Invalid column name: ${column}`);
+  }
+  
   const columns = await database.getAllAsync<{ name: string }>(
     `PRAGMA table_info(${table})`,
   );
@@ -74,6 +83,7 @@ export async function ensureDb(): Promise<SQLiteDatabase> {
         description TEXT,
         date TEXT NOT NULL,
         created_at TEXT NOT NULL,
+        updated_at TEXT NOT NULL,
         FOREIGN KEY (device_id) REFERENCES devices(id) ON DELETE CASCADE
       );
     `);
@@ -97,7 +107,24 @@ export async function ensureDb(): Promise<SQLiteDatabase> {
     await database.execAsync(
       "UPDATE devices SET updated_at = created_at WHERE updated_at IS NULL",
     );
-    await database.execAsync("PRAGMA user_version = 8");
+    
+    // Add updated_at to expenses table
+    await addColumnIfMissing(database, "expenses", "updated_at", "TEXT NOT NULL DEFAULT ''");
+    await database.execAsync(
+      "UPDATE expenses SET updated_at = created_at WHERE updated_at IS NULL OR updated_at = ''",
+    );
+
+    // Create indexes for common queries
+    await database.execAsync(`
+      CREATE INDEX IF NOT EXISTS idx_devices_status ON devices(status);
+      CREATE INDEX IF NOT EXISTS idx_devices_network_lock ON devices(network_lock);
+      CREATE INDEX IF NOT EXISTS idx_devices_date_bought ON devices(date_bought);
+      CREATE INDEX IF NOT EXISTS idx_devices_date_sold ON devices(date_sold);
+      CREATE INDEX IF NOT EXISTS idx_expenses_device_id ON expenses(device_id);
+      CREATE INDEX IF NOT EXISTS idx_expenses_date ON expenses(date);
+    `);
+
+    await database.execAsync("PRAGMA user_version = 9");
 
     await seedIfEmpty(database);
     initialized = true;

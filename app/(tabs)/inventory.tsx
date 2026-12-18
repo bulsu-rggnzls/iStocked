@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Alert,
   Pressable,
   RefreshControl,
   ScrollView,
@@ -10,7 +11,7 @@ import {
 import { useRouter, useLocalSearchParams, useFocusEffect } from "expo-router";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useDevices } from "@/hooks/useInventory";
+import { useDevices, useDeviceByImei } from "@/hooks/useInventory";
 import { SearchBar } from "@/components/ui/SearchBar";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { AddDeviceSheet } from "@/components/devices/AddDeviceSheet";
@@ -64,12 +65,12 @@ function ShelfRow({
       </View>
 
       <View className="items-end">
-        <Text numberOfLines={1} className="text-sm font-bold text-zinc-950">
+        <Text numberOfLines={1} className="text-sm font-bold text-text-on-surface">
           {formatPrice(device.list_price)}
         </Text>
         <Text
           numberOfLines={1}
-          className={`text-[11px] font-semibold ${potential >= 0 ? "text-emerald-700" : "text-red-700"}`}
+          className={`text-[11px] font-semibold ${potential >= 0 ? "text-state-success-text" : "text-state-error-text"}`}
         >
           {potential >= 0 ? "+" : "\u2212"}
           {formatPrice(Math.abs(potential))}
@@ -78,9 +79,9 @@ function ShelfRow({
 
       <Pressable
         onPress={onSell}
-        className="rounded-xl bg-black px-3.5 py-2 active:opacity-80"
+        className="rounded-xl bg-text-on-surface px-3.5 py-2 active:opacity-80"
       >
-        <Text className="text-xs font-semibold text-white">Sell</Text>
+        <Text className="text-xs font-semibold text-brand-primary-foreground">Sell</Text>
       </Pressable>
     </Pressable>
   );
@@ -97,12 +98,15 @@ export default function InventoryScreen() {
   const [draftNetworkLock, setDraftNetworkLock] = useState<string>("all");
   // Open the add sheet immediately if the screen was reached via a deep link
   // carrying an IMEI — initialized at mount rather than synced in an effect
-  const [addSheetOpen, setAddSheetOpen] = useState(() => Boolean(params.addImei));
+  const [addSheetOpen, setAddSheetOpen] = useState(false);
   const [saleDevice, setSaleDevice] = useState<Device | null>(null);
   const [search, setSearch] = useState(params.search ?? "");
   const [debouncedSearch, setDebouncedSearch] = useState(params.search ?? "");
-  const [prefilledImei, setPrefilledImei] = useState<string | null>(params.addImei ?? null);
+  const [prefilledImei, setPrefilledImei] = useState<string | null>(null);
   const paramsHandledRef = useRef(false);
+
+  // Check if prefilled IMEI already exists in inventory
+  const { data: existingByImei } = useDeviceByImei(params.addImei ?? null);
 
   // Clear the one-time deep-link params so a refresh doesn't re-open the sheet
   useEffect(() => {
@@ -112,6 +116,24 @@ export default function InventoryScreen() {
       router.replace("/(tabs)/inventory");
     }
   }, [params.search, params.addImei, router]);
+
+  // If deep-linked with an IMEI, check if it already exists before opening the add sheet
+  useEffect(() => {
+    if (!params.addImei || paramsHandledRef.current) return;
+    if (existingByImei) {
+      Alert.alert(
+        "Device already in inventory",
+        `A device with IMEI ${params.addImei} already exists.`,
+        [{ text: "View device", onPress: () => router.push({ pathname: "/inventory/[id]", params: { id: existingByImei.id } }) }],
+      );
+    } else {
+      // Use setTimeout to avoid synchronous setState in effect
+      setTimeout(() => {
+        setPrefilledImei(params.addImei ?? null);
+        setAddSheetOpen(true);
+      }, 0);
+    }
+  }, [params.addImei, existingByImei, router]);
 
   useEffect(() => {
     const timer = setTimeout(() => setDebouncedSearch(search), 300);
@@ -188,17 +210,17 @@ export default function InventoryScreen() {
   if (isError) {
     return (
       <View className="flex-1 items-center justify-center bg-zinc-100 px-8">
-        <Text className="text-center text-base font-semibold text-zinc-950">
+        <Text className="text-center text-base font-semibold text-text-on-surface">
           Couldn&apos;t load inventory
         </Text>
-        <Text className="mt-2 text-center text-sm leading-5 text-red-600">
+        <Text className="mt-2 text-center text-sm leading-5 text-state-error-text">
           {error instanceof Error ? error.message : "Something went wrong."}
         </Text>
         <Pressable
           onPress={() => refetch()}
-          className="mt-5 rounded-xl bg-black px-6 py-3 active:opacity-80"
+          className="mt-5 rounded-xl bg-text-on-surface px-6 py-3 active:opacity-80"
         >
-          <Text className="font-semibold text-white">Retry</Text>
+          <Text className="font-semibold text-brand-primary-foreground">Retry</Text>
         </Pressable>
       </View>
     );
@@ -231,7 +253,7 @@ export default function InventoryScreen() {
           </View>
           <Pressable
             onPress={() => setAddSheetOpen(true)}
-            className="h-10 w-10 items-center justify-center rounded-full border border-zinc-200 bg-white active:bg-zinc-100"
+            className="h-10 w-10 items-center justify-center rounded-full border border-border-subtle bg-surface active:bg-surface-secondary"
             accessibilityLabel="Add purchased phone"
           >
             <Ionicons name="add" size={20} color="#09090b" />

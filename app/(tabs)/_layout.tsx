@@ -2,7 +2,6 @@ import { Tabs } from "expo-router";
 import { View, useWindowDimensions, Text, Pressable } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import type { BottomTabBarProps } from "@react-navigation/bottom-tabs";
 
 const TABLET_BREAKPOINT = 768;
 
@@ -15,7 +14,10 @@ const TAB_CONFIG: { name: string; icon: IoniconsName; label: string }[] = [
   { name: "scan", icon: "scan-outline", label: "Scan" },
 ];
 
-function CustomTabBar({ state, navigation }: BottomTabBarProps) {
+function CustomTabBar({ state, navigation }: { 
+  state: { routes: { name: string; key: string }[]; index: number };
+  navigation: { navigate: (name: string) => void };
+}) {
   const { width } = useWindowDimensions();
   const isTablet = width >= TABLET_BREAKPOINT;
   const insets = useSafeAreaInsets();

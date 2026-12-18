@@ -67,7 +67,7 @@ function CheckoutForm({ device }: { device: Device }) {
   };
 
   return (
-    <View className="flex-1 bg-zinc-100">
+    <View className="flex-1 bg-surface-secondary">
       <AppHeader title="Record Sale" />
       <ScrollView
         contentContainerClassName="p-5 pb-6"
@@ -76,46 +76,46 @@ function CheckoutForm({ device }: { device: Device }) {
         overScrollMode="never"
         showsVerticalScrollIndicator={false}
       >
-        <Text className="text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+        <Text className="text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted">
           Item summary
         </Text>
 
-        <View className="mt-3 rounded-2xl border border-zinc-200 bg-white p-5">
-          <Text className="text-xl font-bold text-zinc-950">
+        <View className="mt-3 rounded-2xl border border-border-subtle bg-surface p-5">
+          <Text className="text-xl font-bold text-text-on-surface">
             {device.model}
           </Text>
-          <Text className="mt-1 font-mono text-sm tracking-wide text-zinc-500">
+          <Text className="mt-1 font-mono text-sm tracking-wide text-text-muted">
             {formatImei(device.imei)}
           </Text>
-          <Text className="mt-1 text-sm text-zinc-500">
+          <Text className="mt-1 text-sm text-text-muted">
             {device.storage} · {device.condition}
           </Text>
-          <View className="mt-3 flex-row items-center justify-between border-t border-zinc-100 pt-3">
-            <Text className="text-sm text-zinc-500">Bought for</Text>
-            <Text className="text-sm font-semibold text-zinc-950">
+          <View className="mt-3 flex-row items-center justify-between border-t border-border-subtle pt-3">
+            <Text className="text-sm text-text-muted">Bought for</Text>
+            <Text className="text-sm font-semibold text-text-on-surface">
               {formatPrice(device.buy_price)}
             </Text>
           </View>
           {Number(device.repair_cost ?? 0) > 0 ? (
             <View className="mt-2 flex-row items-center justify-between">
-              <Text className="text-sm text-zinc-500">Repair cost</Text>
-              <Text className="text-sm font-semibold text-zinc-950">
+              <Text className="text-sm text-text-muted">Repair cost</Text>
+              <Text className="text-sm font-semibold text-text-on-surface">
                 {formatPrice(device.repair_cost)}
               </Text>
             </View>
           ) : null}
           <View className="mt-2 flex-row items-center justify-between">
-            <Text className="text-sm text-zinc-500">List price</Text>
-            <Text className="text-lg font-bold text-zinc-950">
+            <Text className="text-sm text-text-muted">List price</Text>
+            <Text className="text-lg font-bold text-text-on-surface">
               {formatPrice(device.list_price)}
             </Text>
           </View>
         </View>
 
-        <Text className="mt-6 text-[11px] font-bold uppercase tracking-[0.18em] text-zinc-500">
+        <Text className="mt-6 text-[11px] font-bold uppercase tracking-[0.18em] text-text-muted">
           Sale details
         </Text>
-        <View className="mt-3 rounded-2xl border border-zinc-200 bg-white p-5">
+        <View className="mt-3 rounded-2xl border border-border-subtle bg-surface p-5">
           <TextField
             label="Customer name"
             value={customerName}
@@ -176,7 +176,7 @@ function CheckoutForm({ device }: { device: Device }) {
                   {selected ? (
                     <Ionicons name="checkmark-circle" size={20} color="#ffffff" />
                   ) : (
-                    <View className="h-5 w-5 rounded-full border border-zinc-300" />
+                    <View className="h-5 w-5 rounded-full border border-border-subtle" />
                   )}
                 </Pressable>
               );
@@ -185,27 +185,27 @@ function CheckoutForm({ device }: { device: Device }) {
         </View>
 
         {error ? (
-          <Text className="mt-4 text-sm leading-5 text-red-600">{error}</Text>
+          <Text className="mt-4 text-sm leading-5 text-state-error-text">{error}</Text>
         ) : null}
       </ScrollView>
 
       <View
-        className="border-t border-zinc-200 bg-white px-5 py-4"
+        className="border-t border-border-subtle bg-surface px-5 py-4"
         style={{ paddingBottom: Math.max(insets.bottom, 16) }}
       >
         <View className="flex-row items-center justify-between">
           <View>
-            <Text className="text-[11px] font-bold uppercase tracking-[0.14em] text-zinc-500">
+            <Text className="text-[11px] font-bold uppercase tracking-[0.14em] text-text-muted">
               Sold for
             </Text>
-            <Text className="text-2xl font-bold text-zinc-950">
+            <Text className="text-2xl font-bold text-text-on-surface">
               {formatPrice(price)}
             </Text>
           </View>
           <View className="items-end">
-            <Text className="text-xs text-zinc-500">Profit</Text>
+            <Text className="text-xs text-text-muted">Profit</Text>
             <Text
-              className={`text-sm font-semibold ${profit >= 0 ? "text-emerald-700" : "text-red-700"}`}
+              className={`text-sm font-semibold ${profit >= 0 ? "text-state-success-text" : "text-state-error-text"}`}
             >
               {profit >= 0 ? "+" : "\u2212"}
               {formatPrice(Math.abs(profit))}
@@ -233,7 +233,7 @@ export default function CheckoutScreen() {
       <>
         <Stack.Screen options={{ headerShown: false }} />
         <AppHeader title="Record Sale" />
-        <View className="flex-1 items-center justify-center bg-zinc-100">
+        <View className="flex-1 items-center justify-center bg-surface-secondary">
           <ActivityIndicator size="large" color="#09090b" />
         </View>
       </>
@@ -245,8 +245,8 @@ export default function CheckoutScreen() {
       <>
         <Stack.Screen options={{ headerShown: false }} />
         <AppHeader title="Record Sale" />
-        <View className="flex-1 items-center justify-center bg-zinc-100 px-8">
-          <Text className="text-center text-base font-semibold text-zinc-950">
+        <View className="flex-1 items-center justify-center bg-surface-secondary px-8">
+          <Text className="text-center text-base font-semibold text-text-on-surface">
             Couldn&apos;t load this device
           </Text>
         </View>

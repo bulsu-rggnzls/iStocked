@@ -34,26 +34,32 @@ export async function fetchExpenseCategories(): Promise<string[]> {
   return rows.map((r) => r.category);
 }
 
-export async function addExpense(input: NewExpenseInput) {
+export async function addExpense(input: NewExpenseInput): Promise<Expense> {
   const db = await ensureDb();
   const id = genId();
   const now = new Date().toISOString();
   const date = input.date ?? now.split("T")[0];
+  let result: Expense | null = null;
 
-  await db.runAsync(
-    "INSERT INTO expenses (id, device_id, category, amount, description, date, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)",
-    id,
-    input.deviceId,
-    input.category.trim(),
-    input.amount,
-    input.description?.trim() || null,
-    date,
-    now,
-  );
+  await db.withTransactionAsync(async () => {
+    await db.runAsync(
+      "INSERT INTO expenses (id, device_id, category, amount, description, date, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+      id,
+      input.deviceId,
+      input.category.trim(),
+      input.amount,
+      input.description?.trim() || null,
+      date,
+      now,
+      now,
+    );
 
-  const row = await db.getFirstAsync<Expense>("SELECT * FROM expenses WHERE id = ?", id);
-  if (!row) throw new Error("Failed to create expense");
-  return row;
+    const row = await db.getFirstAsync<Expense>("SELECT * FROM expenses WHERE id = ?", id);
+    if (!row) throw new Error("Failed to create expense");
+    result = row;
+  });
+  
+  return result!;
 }
 
 export async function updateExpense(id: string, data: Partial<NewExpenseInput>) {
@@ -72,6 +78,8 @@ export async function updateExpense(id: string, data: Partial<NewExpenseInput>) 
   }
 
   if (sets.length > 0) {
+    sets.push("updated_at = ?");
+    params.push(new Date().toISOString());
     params.push(id);
     await db.runAsync(`UPDATE expenses SET ${sets.join(", ")} WHERE id = ?`, params);
   }
@@ -81,9 +89,11 @@ export async function updateExpense(id: string, data: Partial<NewExpenseInput>) 
   return row;
 }
 
-export async function deleteExpense(id: string) {
+export async function deleteExpense(id: string): Promise<void> {
   const db = await ensureDb();
-  await db.runAsync("DELETE FROM expenses WHERE id = ?", id);
+  await db.withTransactionAsync(async () => {
+    await db.runAsync("DELETE FROM expenses WHERE id = ?", id);
+  });
 }
 
 export async function getTotalExpensesForDevice(deviceId: string): Promise<number> {

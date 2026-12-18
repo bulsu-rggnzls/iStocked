@@ -1,7 +1,10 @@
 const formatNumber = (value: number) => {
-  const fixed = Number(value).toFixed(2);
+  const isNegative = value < 0;
+  const absValue = Math.abs(value);
+  const fixed = absValue.toFixed(2);
   const [int, dec] = fixed.split(".");
-  return `${int.replace(/\B(?=(\d{3})+(?!\d))/g, ",")}.${dec}`;
+  const formattedInt = int.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  return `${isNegative ? "-" : ""}${formattedInt}.${dec}`;
 };
 
 export const formatPrice = (value: number | string) =>
@@ -31,6 +34,8 @@ export const isValidImei = (digits: string) => {
   let sum = 0;
   for (let i = 0; i < 15; i++) {
     let d = Number(digits[i]);
+    // Luhn algorithm: double every second digit from the right (excluding check digit)
+    // For 15-digit IMEI, this means odd indices from the left (0-indexed): 1,3,5,7,9,11,13
     if (i % 2 === 1) {
       d *= 2;
       if (d > 9) d -= 9;
