@@ -115,7 +115,7 @@ export default function WelcomeScreen() {
         )}
 
         {error ? (
-          <Text className="mt-3 text-center text-xs leading-4 text-red-400">{error}</Text>
+          <Text className="mt-3 text-center text-xs leading-4 text-state-error">{error}</Text>
         ) : null}
       </View>
     </View>
