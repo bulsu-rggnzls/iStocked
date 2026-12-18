@@ -368,7 +368,7 @@ function AddDeviceForm({
           </View>
         ) : null}
 
-        {error ? <Text className="mb-3 text-sm text-red-600">{error}</Text> : null}
+        {error ? <Text className="mb-3 text-sm text-state-error-text">{error}</Text> : null}
       </ScrollView>
 
       <View
@@ -389,7 +389,7 @@ function AddDeviceForm({
             disabled={addDevice.isPending}
             accessibilityRole="button"
             accessibilityLabel="Add to stock"
-            className="flex-1 h-10 text-xs font-semibold rounded-xl w-full bg-text-on-surface items-center justify-center active:bg-black disabled:opacity-60"
+            className="flex-1 h-10 text-xs font-semibold rounded-xl w-full bg-text-on-surface items-center justify-center active:opacity-80 disabled:opacity-60"
           >
             {addDevice.isPending ? (
               <ActivityIndicator color="#ffffff" />
