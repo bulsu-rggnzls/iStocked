@@ -10,17 +10,17 @@ interface BadgeProps {
 }
 
 const toneStyles: Record<BadgeTone, string> = {
-  brand: "border border-border-subtle bg-surface-secondary text-text-muted-foreground",
+  brand: "border border-border-subtle bg-surface-secondary text-brand-purple",
   gray: "border border-border-subtle bg-surface-secondary text-text-muted",
-  amber: "border border-border-subtle bg-surface-secondary text-text-muted-foreground",
-  emerald: "border border-border-subtle bg-surface-secondary text-text-muted-foreground",
+  amber: "border border-border-subtle bg-state-warning-bg text-state-warning-foreground",
+  emerald: "border border-border-subtle bg-state-success-bg text-state-success-text",
 };
 
 const dotStyles: Record<BadgeTone, string> = {
   brand: "bg-brand-purple",
   gray: "bg-text-muted",
   amber: "bg-state-warning",
-  emerald: "bg-state-applied",
+  emerald: "bg-state-success",
 };
 
 export function Badge({ label, tone = "gray", dot = false }: BadgeProps) {
