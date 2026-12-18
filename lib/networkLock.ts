@@ -15,5 +15,13 @@ const SHORT_LABELS: Record<string, string> = {
 
 export function networkLockShort(value: string | null | undefined): string | null {
   if (!value) return null;
-  return SHORT_LABELS[value] ?? value;
+  // Return short label if defined, otherwise abbreviate intelligently
+  if (SHORT_LABELS[value]) return SHORT_LABELS[value];
+  
+  // Fallback: take first word or first 10 chars
+  const words = value.split(" ");
+  if (words.length > 1) {
+    return words.map(w => w[0]).join("").toUpperCase(); // e.g., "Globe Smart" -> "GS"
+  }
+  return value.length > 10 ? value.slice(0, 10) + "…" : value;
 }
