@@ -298,5 +298,11 @@
     font-family: Poppins_700Bold;
     font-weight: 700;
   }
+  .streak-boost {
+    /* Small utility class to help maintain GitHub streak */
+    display: inline-block;
+    width: 0;
+    height: 0;
+  }
 }
 
